@@ -31,13 +31,13 @@
     <div class="alert">{{ load_error }}</div>
   {% endif %}
   <p style="margin-top:0;color:var(--muted);font-size:0.95rem;">
-    Обери зображення (JPG, PNG, WebP). Модель очікує портрет спортивної селебріті з датасету навчання.
+    Pick an image (JPG, PNG, WebP). The model expects a sports-celebrity-style portrait similar to the training set.
   </p>
   <form action="/predict" method="post" enctype="multipart/form-data">
     <div>
-      <label for="file">Файл</label>
+      <label for="file">File</label>
       <input id="file" name="file" type="file" accept="image/jpeg,image/png,image/webp,image/*" required />
     </div>
-    <button type="submit">Класифікувати</button>
+    <button type="submit">Classify</button>
   </form>
 {% endblock %}

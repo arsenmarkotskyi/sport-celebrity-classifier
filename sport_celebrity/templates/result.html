@@ -33,15 +33,15 @@
 {% endblock %}
 {% block content %}
   {% if filename %}
-    <p class="meta">Файл: <strong>{{ filename }}</strong></p>
+    <p class="meta">File: <strong>{{ filename }}</strong></p>
   {% endif %}
   {% if error %}
     <div class="alert">{{ error }}</div>
   {% else %}
-    <h2 style="margin:0 0 1rem;font-size:1.1rem;font-weight:700;">Топ-5 ймовірностей</h2>
+    <h2 style="margin:0 0 1rem;font-size:1.1rem;font-weight:700;">Top-5 probabilities</h2>
     <table>
       <thead>
-        <tr><th>Клас</th><th>Ймовірність</th></tr>
+        <tr><th>Class</th><th>Probability</th></tr>
       </thead>
       <tbody>
         {% for name, p in rows %}

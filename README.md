@@ -1,36 +1,38 @@
 # Sport celebrity classifier
 
-Класифікація зображень спортивних селебріті: **PyTorch / ResNet18**, датасет з **Kaggle**, веб-інтерфейс на **FastAPI** (форма завантаження + сторінка результатів).
+Image classification for **sport celebrities**: **PyTorch / ResNet18**, **Kaggle** dataset, **FastAPI** web UI (upload form + results page).
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_GITHUB_USERNAME/sport-celebrity-classifier/blob/main/notebooks/sport_celebrity_colab.ipynb)
+**Google Colab (notebook on Drive):** [Open in Colab](https://colab.research.google.com/drive/1RYuGSo96n565ktxwE_sVrTf_RFDdUi6T#scrollTo=Bwv0_YMshJIM)
 
-> Заміни `YOUR_GITHUB_USERNAME` у посиланні вище та в ноутбуці після публікації репозиторію на GitHub.
+Same flow from the repo (after `git push`): [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arsenmarkotskyi/sport-celebrity-classifier/blob/main/notebooks/sport_celebrity_colab.ipynb)
 
-## Датасет
+GitHub repository: [github.com/arsenmarkotskyi/sport-celebrity-classifier](https://github.com/arsenmarkotskyi/sport-celebrity-classifier) (must exist on GitHub after your first `git push`).
 
-- **Kaggle:** [Sport Celebrity Image Classification](https://www.kaggle.com/datasets/yaswanthgali/sport-celebrity-image-classification) (автор: yaswanthgali).
-- Завантаження в коді: `kagglehub` (потрібні облікові дані Kaggle: `~/.kaggle/kaggle.json` або змінні середовища).
+## Dataset
 
-## Структура репозиторію
+- **Kaggle:** [Sport Celebrity Image Classification](https://www.kaggle.com/datasets/yaswanthgali/sport-celebrity-image-classification) (author: yaswanthgali).
+- Download in code uses `kagglehub` (Kaggle credentials: `KAGGLE_API_TOKEN` or legacy `~/.kaggle/kaggle.json` / env vars — see notebook).
 
-| Шлях | Опис |
-|------|------|
-| `sport_celebrity/train.py` | Навчання (train/val split, збереження `artifacts/model.pt`) |
-| `sport_celebrity/predict.py` | CLI-інференс для одного зображення |
-| `sport_celebrity/inference.py` | Спільна логіка завантаження моделі та топ-k передбачень |
-| `sport_celebrity/server.py` | FastAPI-додаток |
-| `sport_celebrity/templates/` | HTML-шаблони (upload / result) |
-| `notebooks/sport_celebrity_colab.ipynb` | Google Colab: Kaggle → clone repo → train → завантаження `artifacts.zip` |
+## Repository layout
 
-## Вимоги
+| Path | Description |
+|------|-------------|
+| `sport_celebrity/train.py` | Training (train/val split, saves `artifacts/model.pt`) |
+| `sport_celebrity/predict.py` | CLI inference for a single image |
+| `sport_celebrity/inference.py` | Shared model load + top-k predictions |
+| `sport_celebrity/server.py` | FastAPI app |
+| `sport_celebrity/templates/` | HTML templates (upload / result) |
+| `notebooks/sport_celebrity_colab.ipynb` | Google Colab: Kaggle → clone → train → download `artifacts.zip` |
+
+## Requirements
 
 - Python **3.10+**
-- Облікові дані **Kaggle** для завантаження датасету (локально або через Colab Secrets — див. ноутбук).
+- **Kaggle** credentials to download the dataset (locally or Colab Secrets — see notebook).
 
-## Локальне встановлення
+## Local setup
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USERNAME/sport-celebrity-classifier.git
+git clone https://github.com/arsenmarkotskyi/sport-celebrity-classifier.git
 cd sport-celebrity-classifier
 python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
@@ -38,67 +40,78 @@ pip install -U pip
 pip install -e ".[web]"
 ```
 
-Без веб-залежностей (лише тренування / CLI):
+Training / CLI only (no web extras):
 
 ```bash
 pip install -e .
 ```
 
-## Навчання моделі
+## Train the model
 
 ```bash
 python -m sport_celebrity.train
 ```
 
-Корисні параметри (див. `python -m sport_celebrity.train --help`):
+Useful flags (see `python -m sport_celebrity.train --help`):
 
-- `--data-dir ШЛЯХ` — свій корінь ImageFolder (інакше тягне датасет через Kaggle).
-- `--epochs`, `--batch-size`, `--out-dir` (за замовчуванням `artifacts/`).
-- `--no-pretrained` — без завантаження ImageNet-ваг (якщо проблеми з SSL; інакше `certifi` уже в залежностях і налаштовується в `train.py`).
+- `--data-dir PATH` — custom ImageFolder root (otherwise downloads via Kaggle).
+- `--epochs`, `--batch-size`, `--out-dir` (default `artifacts/`).
+- `--no-pretrained` — skip ImageNet weight download (if SSL issues; otherwise `certifi` is a dependency and is wired in `train.py`).
 
-Після тренування з’являться `artifacts/model.pt` та `artifacts/class_names.json`.
+After training you get `artifacts/model.pt` and `artifacts/class_names.json`.
 
-## Веб-інтерфейс (FastAPI)
+## Web UI (FastAPI)
 
 ```bash
 source .venv/bin/activate
 python -m sport_celebrity.server
 ```
 
-Відкрий у браузері: **http://127.0.0.1:8000**
+Open in the browser: **http://127.0.0.1:8000**
 
-Інший порт або чекпоінт:
+Custom port or checkpoint:
 
 ```bash
-PORT=8080 SPORT_CELEBRITY_CHECKPOINT=/шлях/до/model.pt python -m sport_celebrity.server
+PORT=8080 SPORT_CELEBRITY_CHECKPOINT=/path/to/model.pt python -m sport_celebrity.server
 ```
 
 ## Google Colab
 
-1. Відкрий ноутбук за бейджем **Open in Colab** (після заміни `YOUR_GITHUB_USERNAME` у посиланні).
-2. Увімкни **Runtime → Change runtime type → GPU** (рекомендовано).
-3. Додай **Secrets** `KAGGLE_USERNAME` та `KAGGLE_KEY` (з `kaggle.json`) або завантаж `kaggle.json` вручну (інструкції в ноутбуці).
-4. У клітинці клонування вкажи свій `GITHUB_USER` і виконай клітинки по порядку.
-5. Після тренування завантаж **`artifacts.zip`** і розпакуй у корінь локального клону, щоб `artifacts/model.pt` збігався з очікуванням сервера.
+1. Open the **[Drive notebook](https://colab.research.google.com/drive/1RYuGSo96n565ktxwE_sVrTf_RFDdUi6T#scrollTo=Bwv0_YMshJIM)** — primary link for submission. In Colab set **Share → General access** to **“Anyone with the link”** (or add your mentor).
+2. Alternatively use the **Open in Colab** badge from GitHub (works after `git push` to `arsenmarkotskyi/sport-celebrity-classifier`).
+3. Enable **Runtime → Change runtime type → GPU** (recommended).
+4. **Kaggle in Colab:** usually one secret **`KAGGLE_API_TOKEN`** (token `KGAT_...` from [kaggle.com/settings](https://www.kaggle.com/settings) → API) + **Notebook access**. Legacy: **`KAGGLE_USERNAME`** / **`KAGGLE_KEY`** or `kaggle.json` (see notebook).
+5. Run cells top to bottom (clone cell targets `arsenmarkotskyi`).
+6. After training, download **`artifacts.zip`** and unzip at the root of your local clone so `artifacts/model.pt` matches the server default.
 
-Ноутбук: [`notebooks/sport_celebrity_colab.ipynb`](notebooks/sport_celebrity_colab.ipynb).
+Copy in repo: [`notebooks/sport_celebrity_colab.ipynb`](notebooks/sport_celebrity_colab.ipynb).
 
-## CLI-передбачення
+## CLI prediction
 
 ```bash
 python -m sport_celebrity.predict --image path/to/photo.jpg --checkpoint artifacts/model.pt
 ```
 
-## Скріншоти інтерфейсу
+## Screenshots
 
-Додай у репозиторій зображення (наприклад у папку `screenshots/`) і встав сюди markdown, наприклад:
+Add images to the repo (e.g. `screenshots/`) and embed markdown here, for example:
 
 ```markdown
-![Форма завантаження](screenshots/upload.png)
-![Результат класифікації](screenshots/result.png)
+![Upload form](screenshots/upload.png)
+![Prediction result](screenshots/result.png)
 ```
 
-## Ліцензія та дані
+## Before submitting to your mentor
 
-- Код проєкту — за умовами репозиторію власника.
-- Зображення в датасеті Kaggle належать відповідним правовласникам; використовуй лише в межах умов Kaggle та навчального завдання.
+- **GitHub repo link** (public or mentor has access).
+- **Colab link** (above) — **Share → General access** so the mentor can open it.
+- **Dataset** link (in “Dataset” section).
+- **README** with run instructions (`train`, web server) — this file.
+- Optional per brief: **two UI screenshots** (section above).
+
+If all of the above is done and the project runs locally / in Colab, **you can send it to the mentor**; ask them if a separate report or EDA notebook is required (not included as a standalone artifact here).
+
+## License and data
+
+- Project code: per repository owner terms.
+- Kaggle images belong to their rights holders; use only within Kaggle terms and your course rules.
