@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block extra_styles %}
+<style>
+    form { display: flex; flex-direction: column; gap: 1.25rem; }
+    label { font-weight: 600; font-size: 0.9rem; color: var(--muted); }
+    input[type="file"] {
+      padding: 0.75rem;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--text);
+      cursor: pointer;
+    }
+    button[type="submit"] {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 0.9rem 1.25rem;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+      color: #051208;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+    }
+    button[type="submit"]:hover { filter: brightness(1.08); }
+</style>
+{% endblock %}
+{% block content %}
+  {% if load_error %}
+    <div class="alert">{{ load_error }}</div>
+  {% endif %}
+  <p style="margin-top:0;color:var(--muted);font-size:0.95rem;">
+    Обери зображення (JPG, PNG, WebP). Модель очікує портрет спортивної селебріті з датасету навчання.
+  </p>
+  <form action="/predict" method="post" enctype="multipart/form-data">
+    <div>
+      <label for="file">Файл</label>
+      <input id="file" name="file" type="file" accept="image/jpeg,image/png,image/webp,image/*" required />
+    </div>
+    <button type="submit">Класифікувати</button>
+  </form>
+{% endblock %}

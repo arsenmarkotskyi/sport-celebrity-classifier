@@ -1,0 +1,9 @@
+.venv/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+artifacts/
+.torch_home/
+_fake_data/
+_artifacts_test/
